@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Sample data for the archaeology database (MariaDB)
--- Run db_schema_mariadb.sql FIRST, then this file.
--- Select the target database (e.g. `archeology`) before running.
+-- Import schema.sql first, then run this file against the empty tables.
+--   mariadb -u YOUR_USER -p archeology < data/sql/sample_data.sql
 --
 -- NOTE: This is illustrative test data. Real place and museum names are
 -- used for flavour, but artifact details, dates, budgets, values and all
@@ -12,6 +12,7 @@
 -- =====================================================================
 
 SET NAMES utf8mb4;
+START TRANSACTION;
 
 -- ---------------------------------------------------------------------
 -- museum
@@ -87,21 +88,28 @@ INSERT INTO archeological_site
 -- artifacts  (museum_id may be NULL for items still in field storage)
 -- estimated_value may be NULL for priceless or unappraised items
 -- NOTE: `condition` needs backticks everywhere; it is a reserved word.
+-- Condition labels outside the enum are represented as NULL.
 -- ---------------------------------------------------------------------
 INSERT INTO artifacts
     (artifact_id, artifact_name, estimated_value, artifact_type, museum_id, `condition`, material, weight_in_g, height_in_cm) VALUES
 (1,  'Gold Funerary Mask',              NULL,      'Funerary object', 3,    'Excellent', 'Gold, lapis lazuli, glass paste', 10230.00, 54.00),
-(2,  'Alabaster Canopic Jar',           85000.00,  'Funerary object', 3,    'Mint',      'Alabaster (calcite)',             3200.00,  38.50),
+(2,  'Alabaster Canopic Jar',           85000.00,  'Funerary object', 3,    'Good',      'Alabaster (calcite)',             3200.00,  38.50),
+(3,  'Carbonized Loaf of Bread',        NULL,      'Food remains',    NULL, NULL /* Original sample condition: Fragile */,   'Carbonized organic matter',        210.00,   4.50),
 (4,  'Bronze Oil Lamp',                 1800.00,   'Household item',  1,    'Good',      'Bronze',                           340.00,   7.00),
 (5,  'Carved Jade Ear Flare',           45000.00,  'Ornament',        4,    'Excellent', 'Jade',                              85.50,   5.20),
+(6,  'Polychrome Tripod Vessel',        30000.00,  'Pottery',         4,    NULL /* Original sample condition: Restored */,  'Ceramic',                         1450.00,  22.00),
 (7,  'Obsidian Blade',                  900.00,    'Tool',            6,    'Good',      'Obsidian',                          42.00,  12.30),
 (8,  'Terracotta Seated Figurine',      12000.00,  'Figurine',        6,    'Fair',      'Baked clay',                       780.00,  17.00),
 (9,  'Steatite Seal with Unicorn Motif',8000.00,   'Seal',            1,    'Excellent', 'Steatite',                          12.00,   3.00),
 (10, 'Bronze Ringed Pin',               2500.00,   'Ornament',        7,    'Good',      'Bronze',                            18.00,   9.00),
-(11, 'Soapstone Spindle Whorl',         600.00,    'Tool',            7,    'Mint',      'Soapstone',                         22.00,   2.50),
+(11, 'Soapstone Spindle Whorl',         600.00,    'Tool',            7,    'Good',      'Soapstone',                         22.00,   2.50),
 (12, 'Cuneiform Clay Tablet',           15000.00,  'Document',        1,    'Fair',      'Clay',                             320.00,  11.00),
+(13, 'Gold Lyre Fragment',              250000.00, 'Musical instrument', 1, NULL /* Original sample condition: Damaged */,   'Gold, lapis lazuli, shell',        540.00,  25.00),
+(14, 'Red-Figure Kylix',                22000.00,  'Pottery',         2,    NULL /* Original sample condition: Restored */,  'Ceramic',                          410.00,  11.00),
 (15, 'Inscribed Ostrakon',              3500.00,   'Document',        2,    'Good',      'Pottery sherd',                     95.00,   8.00),
-(17, 'Clay Pipe Bowl',                  150.00,    'Household item',  7,    'Poor',      'Clay',                              14.00,   4.50),
+(16, 'Faience Snake-Bearer Figurine',   175000.00, 'Figurine',        5,    NULL /* Original sample condition: Restored */,  'Faience',                          620.00,  29.50),
+(17, 'Clay Pipe Bowl',                  150.00,    'Household item',  7,    'Good',      'Clay',                              14.00,   4.50),
+(18, 'Wrought-Iron Axe Head',           700.00,    'Tool',            7,    NULL /* Original sample condition: Corroded */,  'Iron',                             890.00,  16.00),
 (19, 'Chert Projectile Point',          NULL,      'Tool',            NULL, 'Good',      'Chert',                              6.50,   4.10);
 
 -- ---------------------------------------------------------------------
@@ -158,3 +166,12 @@ INSERT INTO discovery (discovery_id, discovery_date, depth_found, notes, excavat
 -- UNION ALL SELECT 'artifacts', COUNT(*) FROM artifacts
 -- UNION ALL SELECT 'excavations', COUNT(*) FROM excavations
 -- UNION ALL SELECT 'discovery', COUNT(*) FROM discovery;
+
+-- ---------------------------------------------------------------------
+-- ws_users (placeholder accounts)
+INSERT INTO `ws_users` (`username`, `first_name`, `last_name`, `email`, `password`, `role`)
+VALUES
+('admin', 'System', 'Administrator', 'admin@example.com', '$2y$10$exampleHashedPasswordForAdmin', 'admin'),
+('general', 'John', 'Doe', 'john.doe@example.com', '$2y$10$exampleHashedPasswordForUser', 'general');
+
+COMMIT;
