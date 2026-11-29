@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Controllers\AboutController;
+use App\Controllers\AcreageCalculatorController;
 use App\Controllers\MuseumController;
 use App\Controllers\SitesController;
 use App\Controllers\ArtifactsController;
@@ -76,6 +77,13 @@ return static function (Slim\App $app): void {
     $app->delete('/artifacts', [ArtifactsController::class, 'deleteArtifacts']);
     $app->delete('/artifacts/{artifact_id}', [ArtifactsController::class, 'deleteArtifact']);
 
+
+    //TODO: ADD YOUR ROUTES COMPUTATION SERVICES HERE!!!
+    //!Acreage Calculator
+    $app->post('/acreage-calc', [AcreageCalculatorController::class, 'handleAcreageConversion']);
+
+
+    //*ROUTES FOR AUTHENTICATION (POST)
 
 
     //* ROUTE: GET /ping

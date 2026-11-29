@@ -465,6 +465,12 @@ abstract class BaseModel
         return $this->paginate($sql, $params);
     }
 
+    /**
+     * Looks for the parameter "object_id" in the request and then returns the specific composite endpoint resource accordingly. If none are provided then the whole composite resource gets returned.
+     * @param string $uri
+     * @param mixed $filters
+     * @return mixed
+     */
     public function getListOfComposites(string $uri, $filters): mixed
     {
         $object_id = $filters["object_id"] ?? "";
@@ -488,7 +494,6 @@ abstract class BaseModel
     protected function getCollectionById(int $collection_id, string $tableName, string $id_column): array | false
     {
         $this->validateTableName($tableName);
-        $this->validateTableName($id_column);
         $sql = "SELECT * FROM $tableName WHERE $id_column = :collection_id";
         return $this->fetchSingle($sql, ["collection_id" => $collection_id]);
     }
