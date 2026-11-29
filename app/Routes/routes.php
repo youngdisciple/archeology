@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Controllers\AboutController;
+use App\Controllers\AcreageCalculatorController;
 use App\Controllers\MuseumController;
 use App\Controllers\SitesController;
 use App\Controllers\ArtifactsController;
@@ -11,6 +12,7 @@ use App\Helpers\DateTimeHelper;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use App\Controllers\ScientistsController;
+use Slim\Routing\RouteCollectorProxy;
 
 return static function (Slim\App $app): void {
 
@@ -37,19 +39,6 @@ return static function (Slim\App $app): void {
     //* ROUTE: DELETE /scientists
     $app->delete('/scientists', [ScientistsController::class, 'handleDeleteScientists']);
 
-
-
-    //* ROUTE: GET /ping
-    $app->get('/ping', function (Request $request, Response $response, $args) {
-
-        $payload = [
-            "greetings" => "Reporting! Hello there!",
-            "now" => DateTimeHelper::now(DateTimeHelper::Y_M_D_H_M),
-        ];
-        $response->getBody()->write(json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR));
-        return $response;
-    });
-
     //* Museum routes
     $app->get('/museums', [MuseumController::class, 'handleGetMuseums']);
     $app->get('/museums/{collection_id}', [MuseumController::class, 'handleGetMuseumById']);
@@ -59,28 +48,13 @@ return static function (Slim\App $app): void {
     $app->put('/museums', [MuseumController::class, 'handleUpdateMuseum']);
     $app->delete('/museums', [MuseumController::class, 'handleDeleteMuseum']);
 
-    // Example route to test error handling.
-    $app->get('/error', function (Request $request, Response $response, $args) {
-        throw new \Slim\Exception\HttpNotFoundException($request, "Something went wrong");
-    });
-
-    //* ROUTE: GET /phpinfo -> Display PHP configuration (useful for Docker)
-    //* Docker URL: http://localhost:8080/phpinfo
-    $app->get('/phpinfo', function (Request $request, Response $response, $args) {
-        ob_start();
-        phpinfo();
-        $info = ob_get_clean();
-        $response->getBody()->write($info);
-        return $response->withHeader('Content-Type', 'text/html');
-    });
-
-
     //*ROUTES FOR SITES COLLECTION
     //!GET ROUTES FOR SITES
     $app->get('/sites', [SitesController::class, 'handleGetSites']);
     $app->get('/sites/{collection_id}', [SitesController::class, 'handleGetSitesById']);
     $app->get('/sites/{parent_collection_id}/cultures', [SitesController::class, 'handleGetSiteCulture']);
     $app->get('/sites/{parent_collection_id}/periods', [SitesController::class, 'handleGetSitePeriod']);
+    $app->get('/sites/', [SitesController::class, 'getListOfObjects']);
     //!POST ROUTES FOR SITES
     $app->post('/sites', [SitesController::class, 'handleCreateSites']);
     //!PUT ROUTES FOR SITES
@@ -104,6 +78,39 @@ return static function (Slim\App $app): void {
     $app->delete('/artifacts', [ArtifactsController::class, 'deleteArtifacts']);
     $app->delete('/artifacts/{artifact_id}', [ArtifactsController::class, 'deleteArtifact']);
 
-    // CARBON DATING
+
+    //TODO: ADD YOUR ROUTES COMPUTATION SERVICES HERE!!!
+    //!Acreage Calculator
+    $app->post('/acreage-calc', [AcreageCalculatorController::class, 'handleAcreageConversion']);
+
+    // Carbon Dating
     $app->post('/carbon', [CarbonDatingController::class, 'computeCarbonDatingAge']);
+
+    //*ROUTES FOR AUTHENTICATION (POST)
+
+    //* ROUTE: GET /ping
+    $app->get('/ping', function (Request $request, Response $response, $args) {
+
+        $payload = [
+            "greetings" => "Reporting! Hello there!",
+            "now" => DateTimeHelper::now(DateTimeHelper::Y_M_D_H_M),
+        ];
+        $response->getBody()->write(json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR));
+        return $response;
+    });
+
+    // Example route to test error handling.
+    $app->get('/error', function (Request $request, Response $response, $args) {
+        throw new \Slim\Exception\HttpNotFoundException($request, "Something went wrong");
+    });
+
+    //* ROUTE: GET /phpinfo -> Display PHP configuration (useful for Docker)
+    //* Docker URL: http://localhost:8080/phpinfo
+    $app->get('/phpinfo', function (Request $request, Response $response, $args) {
+        ob_start();
+        phpinfo();
+        $info = ob_get_clean();
+        $response->getBody()->write($info);
+        return $response->withHeader('Content-Type', 'text/html');
+    });
 };
