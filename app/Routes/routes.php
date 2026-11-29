@@ -6,6 +6,7 @@ use App\Controllers\AboutController;
 use App\Controllers\MuseumController;
 use App\Controllers\SitesController;
 use App\Controllers\ArtifactsController;
+use App\Controllers\CarbonDatingController;
 use App\Helpers\DateTimeHelper;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -102,4 +103,7 @@ return static function (Slim\App $app): void {
     // DELETE
     $app->delete('/artifacts', [ArtifactsController::class, 'deleteArtifacts']);
     $app->delete('/artifacts/{artifact_id}', [ArtifactsController::class, 'deleteArtifact']);
+
+    // CARBON DATING
+    $app->post('/carbon', [CarbonDatingController::class, 'computeCarbonDatingAge']);
 };
