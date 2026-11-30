@@ -20,10 +20,6 @@ return static function (Slim\App $app): void {
     //* ROUTE: GET /
     $app->get('/', [AboutController::class, 'handleAboutWebService']);
 
-    //* NOTE: callback naming pattern: handle<ActionName>, e.g. handleGetPlayers
-    //* ROUTE: GET /players
-    //$app->get('/players', [PlayersController::class, 'handleGetPlayers']);
-
     //* Scientist Routes:
     //* ROUTE: GET /scientists
     $app->get('/scientists', [ScientistsController::class, 'handleGetScientists']);
