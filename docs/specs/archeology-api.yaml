@@ -753,7 +753,8 @@ paths:
         - name: min_budget
           in: query
           description: Lower budget bound
-          schema: { type: number, format: float, minimum: 0, maximum: 100000000 }
+          schema:
+            { type: number, format: float, minimum: 0, maximum: 100000000 }
         - name: max_budget
           in: query
           description: Upper budget bound
@@ -796,6 +797,8 @@ paths:
       description: Returns a paginated, filterable and sortable collection of
         archeological sites. Default sort is ascending by `site_id`.
         String filters are case-insensitive and use "contains" matching.
+        If `object_id` is supplied, the response also includes an `objects`
+        property with the matching place from the Art Institute of Chicago API.
       parameters:
         - $ref: "#/components/parameters/PageParam"
         - $ref: "#/components/parameters/PageSizeParam"
@@ -810,6 +813,7 @@ paths:
         - $ref: "#/components/parameters/CultureIdParam"
         - $ref: "#/components/parameters/PeriodIdParam"
         - $ref: "#/components/parameters/SiteSortParam"
+        - $ref: "#/components/parameters/PlacesObjectIdParam"
       responses:
         "200":
           description: OK
@@ -817,20 +821,28 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/SiteCollection" }
               example:
-                meta: { page: 1, page_size: 10, total_records: 12 }
+                meta:
+                  {
+                    total: 11,
+                    offset: 0,
+                    current_page: 1,
+                    page_size: 10,
+                    total_pages: 2,
+                  }
                 data:
-                  - site_id: 5
-                    site_name: Pompeii
-                    site_type: city
-                    discovery_date: "1748-03-30"
-                    estimated_age: 2700
-                    country: Italy
-                    region: Campania
-                    latitude: 40.7462
-                    longitude: 14.4989
-                    is_protected: true
-                    culture_id: 4
+                  - site_id: 1
+                    site_name: Tomb KV62
+                    site_type: Tomb
+                    discovery_date: "1922-11-04"
+                    estimated_age: 3300
+                    longitude: "32.601400"
+                    latitude: "25.740200"
+                    country: Egypt
+                    region: Luxor Governorate
+                    description: Small royal tomb in the Valley of the Kings with an intact burial assemblage.
+                    is_protected: 1
                     period_id: 8
+                    culture_id: 1
         "400": { $ref: "#/components/responses/BadRequest" }
         "406": { $ref: "#/components/responses/NotAcceptable" }
         "422": { $ref: "#/components/responses/UnprocessableEntity" }
@@ -1135,7 +1147,7 @@ components:
       schema:
         type: integer
         minimum: 0
-        maximum: 600000000
+        maximum: 60000000
       example: 4000
 
     MaxAgeParam:
@@ -1146,7 +1158,7 @@ components:
       schema:
         type: integer
         minimum: 0
-        maximum: 600000000
+        maximum: 60000000
       example: 10000
 
     CountryParam:
@@ -1218,6 +1230,14 @@ components:
       description: Positive integer site identifier.
       schema: { type: integer, minimum: 1 }
       example: 5
+
+    PlacesObjectIdParam:
+      name: object_id
+      in: query
+      required: false
+      description: Art Institute of Chicago place ID (may be negative). When provided, the response includes an `objects` property with that place's data.
+      schema: { type: integer }
+      example: -2147482508
 
     ScientistId:
       name: scientistId
@@ -1312,7 +1332,14 @@ components:
       type: object
       description: Scientist data submitted for creation.
       required:
-        [first_name, last_name, degree, specialization, years_of_experience, is_active]
+        [
+          first_name,
+          last_name,
+          degree,
+          specialization,
+          years_of_experience,
+          is_active,
+        ]
       properties:
         first_name:
           type: string
@@ -1399,7 +1426,12 @@ components:
         estimated_value: { type: number, format: float, nullable: true }
         artifact_type: { type: string, nullable: true }
         museum_id: { type: integer, nullable: true }
-        condition: { type: string, enum: [mint, excellent, good, fair, poor], nullable: true }
+        condition:
+          {
+            type: string,
+            enum: [mint, excellent, good, fair, poor],
+            nullable: true,
+          }
         material: { type: string, nullable: true }
         weight_in_g: { type: number, nullable: true }
         height_in_cm: { type: number, nullable: true }
@@ -1434,10 +1466,10 @@ components:
         estimated_age: { type: number, nullable: true }
         country: { type: string }
         region: { type: string, nullable: true }
-        latitude: { type: number, nullable: true }
-        longitude: { type: number, nullable: true }
+        latitude: { type: string, nullable: true }
+        longitude: { type: string, nullable: true }
         description: { type: string, nullable: true }
-        is_protected: { type: boolean }
+        is_protected: { type: integer, enum: [0, 1] }
         culture_id: { type: integer, nullable: true }
         period_id: { type: integer, nullable: true }
       required: [site_id, site_name, site_type, country]
@@ -1561,20 +1593,53 @@ components:
       required: [meta, data]
     SiteCollection:
       type: object
+      required: [meta, data]
       properties:
-        meta: { $ref: "#/components/schemas/PaginationMeta" }
+        meta: { $ref: "#/components/schemas/OffsetPaginationMeta" }
         data:
           type: array
           items: { $ref: "#/components/schemas/Site" }
-      required: [meta, data]
-    Error:
+        objects:
+          $ref: "#/components/schemas/ArticPlaceResponse"
+
+    OffsetPaginationMeta:
       type: object
-      description: Provisional JSON error structure; match the team's actual HttpErrorHandler.
+      required: [total, offset, current_page, page_size, total_pages]
       properties:
-        code: { type: integer }
-        status: { type: string }
-        message: { type: string }
-      required: [code, message]
+        total: { type: integer, minimum: 0 }
+        offset: { type: integer, minimum: 0 }
+        current_page: { type: integer, minimum: 1 }
+        page_size: { type: integer, minimum: 1 }
+        total_pages: { type: integer, minimum: 0 }
+
+    ArticPlaceResponse:
+      type: object
+      description: Passthrough of the Art Institute of Chicago places API. Present only when `object_id` is supplied.
+      properties:
+        data:
+          type: object
+          properties:
+            id: { type: integer }
+            api_model: { type: string }
+            api_link: { type: string, format: uri }
+            title: { type: string }
+            tgn_id: { type: integer, nullable: true }
+            source_updated_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+            timestamp: { type: string, format: date-time }
+        info:
+          type: object
+          properties:
+            license_text: { type: string }
+            license_links:
+              type: array
+              items: { type: string, format: uri }
+            version: { type: string }
+        config:
+          type: object
+          properties:
+            iiif_url: { type: string, format: uri }
+            website_url: { type: string, format: uri }
 
   responses:
     BadRequest:
@@ -1637,6 +1702,18 @@ components:
               code: 415,
               status: Error,
               message: The server was unable to parse the format of the request.,
+            }
+
+    Unauthorized:
+      description: Request failed because it lacks valid authentication credentials for the target resource.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            {
+              code: 401,
+              status: Error,
+              message: Request failed because it lacks valid authentication credentials for the target resource,
             }
 
     ServerError:
