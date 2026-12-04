@@ -20,7 +20,7 @@ class LoggingMiddleware implements MiddlewareInterface
     public function process(Request $request, RequestHandler $handler): ResponseInterface
     {
         //*Pass the request to the next middleware/handler and store the response.
-        // IMPORTANT: This call must come before logging the response status code.
+        //! IMPORTANT: This call must come before logging the response status code.
         $response = $handler->handle($request);
 
 
