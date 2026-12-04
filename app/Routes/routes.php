@@ -74,13 +74,12 @@ return static function (Slim\App $app): void {
     $app->delete('/artifacts', [ArtifactsController::class, 'deleteArtifacts']);
     $app->delete('/artifacts/{artifact_id}', [ArtifactsController::class, 'deleteArtifact']);
 
-    // CARBON DATING
-    $app->post('/carbon', [CarbonDatingController::class, 'computeCarbonDatingAge']);
-
     //TODO: ADD YOUR ROUTES COMPUTATION SERVICES HERE!!!
     //!Acreage Calculator
     $app->post('/acreage-calc', [AcreageCalculatorController::class, 'handleAcreageConversion']);
 
+    //!Carbon Dating
+    $app->post('/carbon', [CarbonDatingController::class, 'computeCarbonDatingAge']);
 
     //*ROUTES FOR AUTHENTICATION (POST)
 
