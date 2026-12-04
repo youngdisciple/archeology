@@ -43,7 +43,7 @@ class CarbonDatingController extends BaseController
             "code" => 200,
             "status" => 'OK',
             "message" => 'The Carbon Dating was processed succesfully!',
-            'rows affected' => $res->getData()
+            'years_elapsed' => $res->getData()
         ];
 
         return $this->renderJson($response, $responseData, $responseData['code']);
