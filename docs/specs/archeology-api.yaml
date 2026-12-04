@@ -982,25 +982,27 @@ paths:
       summary: Send a POST request where the body request is JSON to get a JSON result in the body response
       operationId: handleAcreageConversion
       requestBody:
+        required: true
         content:
           application/json:
-            schema:
-              type: object
-              items: { $ref: "#/components/schemas/AcreageCalc" }
+            schema: { $ref: "#/components/schemas/AcreageCalc" }
             example:
-              - width: 50
-                length: 50
-                length_unit: "m"
-                width_unit: "m"
-                area_unit: "ha"
+              width: 50
+              length: 50
+              length_unit: m
+              width_unit: m
+              area_unit: ha
       responses:
         "200":
           description: OK
           content:
             application/json:
+              schema: { $ref: "#/schemas/AcreageCalcResult" }
               example:
                 code: 200
                 message: Computed successfully!
+                area: 0.25
+                area_unit: ha
         "400": { $ref: "#/components/responses/BadRequest" }
 
 components:
@@ -1642,11 +1644,41 @@ components:
     AcreageCalc:
       type: object
       description: Acreage calculator computation
+      required: [width, length, length_unit, width_unit, area_unit]
       properties:
         width: { type: number, minimum: 0.000001, maximum: 10000000 }
         length: { type: number, minimum: 0.000001, maximum: 10000000 }
-        length_unit: { type: string }
-        width_unit: { type: string }
+        length_unit:
+          { type: string, enum: [mm, cm, m, km, in, ft, yd, mi, nmi] }
+        width_unit: { type: string, enum: [mm, cm, m, km, in, ft, yd, mi, nmi] }
+        area_unit:
+          {
+            type: string,
+            enum:
+              [
+                mm^2,
+                cm^2,
+                dm^2,
+                m^2,
+                km^2,
+                in^2,
+                ft^2,
+                yd^2,
+                mi^2,
+                a,
+                da,
+                ha,
+                ac,
+              ],
+          }
+
+    AcreageCalcResult:
+      type: object
+      required: [code, message, area, area_unit]
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        area: { type: number }
         area_unit: { type: string }
 
     ArticPlaceResponse:
