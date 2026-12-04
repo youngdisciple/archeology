@@ -976,6 +976,33 @@ paths:
         "406": { $ref: "#/components/responses/NotAcceptable" }
         "500": { $ref: "#/components/responses/ServerError" }
 
+  /acreage-calc:
+    post:
+      tags: [Sites]
+      summary: Send a POST request where the body request is JSON to get a JSON result in the body response
+      operationId: handleAcreageConversion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              items: { $ref: "#/components/schemas/AcreageCalc" }
+            example:
+              - width: 50
+                length: 50
+                length_unit: "m"
+                width_unit: "m"
+                area_unit: "ha"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example:
+                code: 200
+                message: Computed successfully!
+        "400": { $ref: "#/components/responses/BadRequest" }
+
 components:
   parameters:
     MuseumId:
@@ -1611,6 +1638,16 @@ components:
         current_page: { type: integer, minimum: 1 }
         page_size: { type: integer, minimum: 1 }
         total_pages: { type: integer, minimum: 0 }
+
+    AcreageCalc:
+      type: object
+      description: Acreage calculator computation
+      properties:
+        width: { type: number, minimum: 0.000001, maximum: 10000000 }
+        length: { type: number, minimum: 0.000001, maximum: 10000000 }
+        length_unit: { type: string }
+        width_unit: { type: string }
+        area_unit: { type: string }
 
     ArticPlaceResponse:
       type: object
