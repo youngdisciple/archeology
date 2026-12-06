@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Controllers\AboutController;
 use App\Controllers\AcreageCalculatorController;
 use App\Controllers\MuseumController;
+use App\Controllers\UserController;
 use App\Controllers\SitesController;
 use App\Controllers\ArtifactsController;
 use App\Controllers\CarbonDatingController;
@@ -18,32 +19,53 @@ use App\Middleware\LoggingMiddleware;
 
 return static function (Slim\App $app): void {
 
-    // Routes without authentication check: /login, /token
-    $app->group('Non-Protected Routes', function (RouteCollectorProxy $group) {
+    // Routes without authentication check: /register, /login
+    $app->group('', function (RouteCollectorProxy $group) {
         $group->get('/', [AboutController::class, 'handleAboutWebService']);
-        $group->get('/register', [::class, '']);
-        $group->get('/login', [::class, '']);
-        $group->get('/token', [::class, '']);
+        $group->get('/register', [UserController::class, 'handleRegister']);
+        $group->get('/login', [UserController::class, 'handleLogin']);
     })->add(LoggingMiddleware::class);
 
     // Routes with authentication check
-    $app->group('Protected Routes', function (RouteCollectorProxy $group) {
-        //* About
-        $group->get('/', [AboutController::class, 'handleAboutWebService']);
+    $app->group('', function (RouteCollectorProxy $group) {
 
-    //* Scientist Routes:
-    //* ROUTE: GET /scientists
-    $app->get('/scientists', [ScientistsController::class, 'handleGetScientists']);
-    //* ROUTE: GET /scientists/{id}
-    $app->get('/scientists/{collection_id}', [ScientistsController::class, 'handleGetScientistById']);
-    //* ROUTE: GET /scientists/{id}/excavations
-    $app->get('/scientists/{parent_collection_id}/excavations', [ScientistsController::class, 'handleGetScientistExcavation']);
-    //* ROUTE: POST /scientists
-    $app->post('/scientists', [ScientistsController::class, 'handleCreateScientists']);
-    //* ROUTE: PUT /scientists
-    $app->put('/scientists', [ScientistsController::class, 'handleUpdateScientists']);
-    //* ROUTE: DELETE /scientists
-    $app->delete('/scientists', [ScientistsController::class, 'handleDeleteScientists']);
+        //* Scientist Routes
+        // GET
+        $group->get('/scientists', [ScientistsController::class, 'handleGetScientists']);
+        $group->get('/scientists/{collection_id}', [ScientistsController::class, 'handleGetScientistById']);
+        $group->get('/scientists/{parent_collection_id}/excavations', [ScientistsController::class, 'handleGetScientistExcavation']);
+        // POST
+        $group->post('/scientists', [ScientistsController::class, 'handleCreateScientists']);
+        // PUT
+        $group->put('/scientists', [ScientistsController::class, 'handleUpdateScientists']);
+        // DELETE
+        $group->delete('/scientists', [ScientistsController::class, 'handleDeleteScientists']);
+
+        //* Museum Routes
+        // GET
+        $group->get('/museums', [MuseumController::class, 'handleGetMuseums']);
+        $group->get('/museums/{collection_id}', [MuseumController::class, 'handleGetMuseumById']);
+        $group->get('/museums/{parent_collection_id}/scientists', [MuseumController::class, 'handleGetMuseumScientist']);
+        $group->get('/museums/{parent_collection_id}/artifacts', [MuseumController::class, 'handleGetMuseumArtifact']);
+        // POST
+        $group->post('/museums', [MuseumController::class, 'handleCreateMuseum']);
+        // PUT
+        $group->put('/museums', [MuseumController::class, 'handleUpdateMuseum']);
+        // DELETE
+        $group->delete('/museums', [MuseumController::class, 'handleDeleteMuseum']);
+
+        //* Site Routes
+        // GET
+        $group->get('/sites', [SitesController::class, 'handleGetSites']);
+        $group->get('/sites/{collection_id}', [SitesController::class, 'handleGetSitesById']);
+        $group->get('/sites/{parent_collection_id}/cultures', [SitesController::class, 'handleGetSiteCulture']);
+        $group->get('/sites/{parent_collection_id}/periods', [SitesController::class, 'handleGetSitePeriod']);
+        // POST
+        $group->post('/sites', [SitesController::class, 'handleCreateSites']);
+        // PUT
+        $group->put('/sites', [SitesController::class, 'handleUpdateSites']);
+        // DELETE
+        $group->delete('/sites', [SitesController::class, 'handleDeleteSites']);
 
         //* Artifact Routes
         // GET
@@ -60,14 +82,13 @@ return static function (Slim\App $app): void {
         // DELETE
         $group->delete('/artifacts', [ArtifactsController::class, 'deleteArtifacts']);
         $group->delete('/artifacts/{artifact_id}', [ArtifactsController::class, 'deleteArtifact']);
-
-    // CARBON DATING
-    $app->post('/carbon', [CarbonDatingController::class, 'computeCarbonDatingAge']);
+    })->add(AuthMiddleware::class);
 
     //TODO: ADD YOUR ROUTES COMPUTATION SERVICES HERE!!!
     //!Acreage Calculator
     $app->post('/acreage-calc', [AcreageCalculatorController::class, 'handleAcreageConversion']);
-
+    // CARBON DATING
+    $app->post('/carbon', [CarbonDatingController::class, 'computeCarbonDatingAge']);
 
     //*ROUTES FOR AUTHENTICATION (POST)
 
@@ -98,3 +119,4 @@ return static function (Slim\App $app): void {
         return $response->withHeader('Content-Type', 'text/html');
     });
 };
+
