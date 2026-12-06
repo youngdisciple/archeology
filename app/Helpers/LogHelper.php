@@ -2,6 +2,7 @@
 
 namespace App\Helpers;
 
+use App\Domain\Models\AccessLogModel;
 use Monolog\Logger;
 use Monolog\Level;
 use Monolog\Handler\StreamHandler;

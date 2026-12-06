@@ -25,7 +25,7 @@ class UserController extends BaseController
         $last_name = trim($payload['last_name']);
         $email = trim($payload['email']);
         $password = trim($payload['password']);
-        $role = 'client';
+        $role = 'general';
 
         //check if username/email already exists
         $errors = [];
@@ -87,6 +87,8 @@ class UserController extends BaseController
         if(empty($account)){
             $errors[] = ' Wrong username or password. Try again.';
         }
+        // var_dump($account);
+        // exit;
 
         $responseData = [];
         $code = 200;
@@ -105,11 +107,13 @@ class UserController extends BaseController
                 'iat' => time(),
                 'exp' => time() + $expiry,
 
+                'sub' => $account['user_id'],
                 'username' => $account['username'],
                 'email' => $account['email'],
                 'role' => $account['role']
             ];
-
+        // var_dump($payload);
+        // exit;
             // encode
             $jwt = JWT::encode($payload, $key, $algo);
 
