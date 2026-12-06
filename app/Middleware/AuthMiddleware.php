@@ -56,6 +56,8 @@ class AuthMiddleware implements MiddlewareInterface
         } catch (InvalidArgumentException | DomainException | UnexpectedValueException | SignatureInvalidException | BeforeValidException | ExpiredException $e) {
             throw new HttpUnauthorizedException($request, $e->getMessage());
         }
+        // var_dump($decoded_token);
+        // exit;
         // TODO 5: If decoding succeeds, attach the decoded claims to the request
         //         using withAttribute(). Add at minimum:
         //         - 'token_user_id': the user ID from your token's claims

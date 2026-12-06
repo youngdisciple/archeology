@@ -34,7 +34,7 @@ class UserModel extends BaseModel
      * Lookup a user by email
      * @param string $email
      */
-    public function findByEmail(string $email): ?array
+    public function findByEmail(string $email): mixed
     {
         $sql = "SELECT * FROM ws_users WHERE email = :email";
         return $this->fetchSingle($sql, ["email" => $email]);
@@ -44,7 +44,7 @@ class UserModel extends BaseModel
      * Lookup a user by username
      * @param string $username
      */
-    public function findByUsername(string $username): ?array
+    public function findByUsername(string $username): mixed
     {
         $sql = "SELECT * FROM ws_users WHERE username = :username";
         return $this->fetchSingle($sql, ["username" => $username]);
