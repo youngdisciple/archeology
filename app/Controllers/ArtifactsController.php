@@ -14,7 +14,13 @@ use Slim\Exception\HttpNotFoundException;
 
 class ArtifactsController extends BaseController
 {
-    public function __construct( private ArtifactsModel $artifactsModel, private ArtifactsService $artifactsService ) {}
+    public function __construct(
+        private ArtifactsModel $artifactsModel,
+        private ArtifactsService $artifactsService,
+        WebServiceInvoker $invoker
+    ) {
+        parent::__construct($artifactsModel, $artifactsService, $invoker);
+    }
 
     private function renderFailure(Response $response, Result $result): Response
     {
@@ -59,9 +65,14 @@ class ArtifactsController extends BaseController
 
         $artifacts = $this->artifactsModel->getArtifacts($params);
 
-        $artifactName2 = $params['artifact_name_2'] ?? null;
-        if (!empty($artifactName2)) {
-            $artifacts['related_data_api'] = $this->getApiArtifacts($artifactName2);
+        $artifactName = $params['artifact_name'] ?? '';
+
+        if (!is_string($artifactName)) {
+            throw new HttpBadRequestException($request, 'artifact_name must be a string');
+        }
+
+        if (!empty($artifactName)) {
+            $artifacts['objects'] = $this->getApiArtifacts($artifactName);
         }
 
         return $this->renderJson($response, $artifacts);
@@ -222,9 +233,10 @@ class ArtifactsController extends BaseController
      * @param string $q
      * @return mixed
      */
-    private function getApiArtifacts(string $q) : mixed
+    private function getApiArtifacts(string $artifactName) : mixed
     {
-        $data = WebServiceInvoker::invokeUri("https://api.artic.edu/api/v1/artworks?q=$q&limit=1");
-        return $data;
+        return $this->invoker->invokeUri(
+            "https://api.artic.edu/api/v1/artworks/search?query[match][title]={$artifactName}&limit=1"
+        );
     }
 }
