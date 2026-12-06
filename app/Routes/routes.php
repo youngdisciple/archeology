@@ -13,6 +13,7 @@ use App\Helpers\DateTimeHelper;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use App\Controllers\ScientistsController;
+use App\Controllers\VisitController;
 use Slim\Routing\RouteCollectorProxy;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\LoggingMiddleware;
@@ -89,6 +90,8 @@ return static function (Slim\App $app): void {
     $app->post('/acreage-calc', [AcreageCalculatorController::class, 'handleAcreageConversion']);
     // CARBON DATING
     $app->post('/carbon', [CarbonDatingController::class, 'computeCarbonDatingAge']);
+    // Museum Visit
+    $app->post('/visit', [VisitController::class, 'handleVisitCalc']);
 
     //*ROUTES FOR AUTHENTICATION (POST)
 

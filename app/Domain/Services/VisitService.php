@@ -1,34 +1,27 @@
 <?php
 
 namespace App\Domain\Services;
-
-use App\Domain\Models\BaseModel;
 use App\Helpers\Core\Result as Result;
 use Frostybee\Valicomb\Validator;
 
-class VisitService extends BaseService
+class VisitService
 {
-    // number of visitors INT
-    // price FLOAT
-    // currency STRING
-    // discount -> input = decimal , output = % FLOAT
-    // donation  FLOAT
 
-    // (number of visitors * (ticket price - discount)) + donation
 
-    function calculateVisit(
-        int $visitors,
-        float $ticketPrice,
-        float $discount,
-        float $donation,
-        string $currency = 'CAD'
-    ) : Result {
+    function calculateVisit(array $info) : Result
+    {
+        $visitors = $info['visitors'];
+        $ticketPrice = $info['ticketPrice'];
+        $discount= $info['discount'];
+        $donation= $info['donation'];
+        $currency = $info['currency'];
+
         $discountedTicket = ($ticketPrice / 100) * $discount;
-        $total = $visitors * ($ticketPrice - $discountedTicket) + $donation;
+        $total = round(($visitors * ($ticketPrice - $discountedTicket) + $donation), 2);
 
         if ($currency == "USD"){
             $usdTotal = $total * 0.7;
-            $total = $usdTotal;
+            $total = round($usdTotal, 2);
         }
 
         return Result::success("Your visit's total is: ", $total);
