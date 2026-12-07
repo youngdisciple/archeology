@@ -997,7 +997,7 @@ paths:
           description: OK
           content:
             application/json:
-              schema: { $ref: "#/schemas/AcreageCalcResult" }
+              schema: { $ref: "#/components/schemas/AcreageCalcResult" }
               example:
                 code: 200
                 message: Computed successfully!
@@ -1709,6 +1709,14 @@ components:
           properties:
             iiif_url: { type: string, format: uri }
             website_url: { type: string, format: uri }
+    Error:
+      type: object
+      description: Provisional JSON error structure; match the team's actual HttpErrorHandler.
+      properties:
+        code: { type: integer }
+        status: { type: string }
+        message: { type: string }
+      required: [code, message]
 
   responses:
     BadRequest:
