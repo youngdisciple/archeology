@@ -12,12 +12,14 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Firebase\JWT\SignatureInvalidException;
 use InvalidArgumentException;
+use LogicException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
 use Slim\Exception\HttpUnauthorizedException;
 use UnexpectedValueException;
+
 
 class AuthMiddleware implements MiddlewareInterface
 {
@@ -53,7 +55,11 @@ class AuthMiddleware implements MiddlewareInterface
         //         throw an HttpUnauthorizedException with a clear message.
         try {
             $decoded_token = JWT::decode($token, new Key($jwt_secret["secret"], $jwt_secret["algorithm"]));
-        } catch (InvalidArgumentException | DomainException | UnexpectedValueException | SignatureInvalidException | BeforeValidException | ExpiredException $e) {
+        } catch (LogicException $e) {
+            // errors having to do with environmental setup or malformed JWT Keys
+            throw new HttpUnauthorizedException($request, $e->getMessage());
+        } catch (UnexpectedValueException $e) {
+            // errors having to do with JWT signature and claims
             throw new HttpUnauthorizedException($request, $e->getMessage());
         }
         // var_dump($decoded_token);
