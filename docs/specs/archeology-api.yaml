@@ -1709,6 +1709,7 @@ components:
           properties:
             iiif_url: { type: string, format: uri }
             website_url: { type: string, format: uri }
+
     Error:
       type: object
       description: Provisional JSON error structure; match the team's actual HttpErrorHandler.
