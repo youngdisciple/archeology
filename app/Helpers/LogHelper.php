@@ -23,6 +23,11 @@ class LogHelper
         self::logToFile('error', 'error.log', Level::Error, $record, $extra);
     }
 
+    public static function logWarning(string $record, array $extra = [])
+    {
+        self::logToFile('error', 'error.log', Level::Warning, $record, $extra);
+    }
+
     private static function logToFile(string $channel, string $file_name, Level $level,  string $record, array $extra = [])
     {
         $logger = new Logger($channel);
@@ -31,11 +36,6 @@ class LogHelper
             (new StreamHandler(APP_BASE_PATH . "/var/logs/" . $file_name, $level))->setFormatter($lineFormatter)
         )->setTimezone(new DateTimeZone('America/Toronto'));
 
-        if ($level == Level::Info) {
-            $logger->info($record, $extra);
-        }
-        if ($level == Level::Error) {
-            $logger->error($record, $extra);
-        }
+        $logger->log($level, $record, $extra);
     }
 }

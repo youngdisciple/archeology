@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Middleware\HelloMiddleware;
 use App\Middleware\ContentNegotiationMiddleware;
 use App\Middleware\LoggingMiddleware;
+use App\Helpers\CustomErrorHandler;
 use Slim\App;
 
 return function (App $app) {
@@ -18,7 +19,9 @@ return function (App $app) {
 
     //!NOTE: the error handling middleware MUST be added last.
     $errorMiddleware = $app->addErrorMiddleware(true, true, true);
-    $errorMiddleware->getDefaultErrorHandler()->forceContentType(APP_MEDIA_TYPE_JSON);
-    //!NOTE: You can add override the default error handler with your custom error handler.
-    //* For more details, refer to Slim framework's documentation.
+
+    $callableResolver = $app->getCallableResolver();
+    $responseFactory = $app->getResponseFactory();
+    $customErrorHandler = new CustomErrorHandler($callableResolver, $responseFactory);
+    $errorMiddleware->setDefaultErrorHandler($customErrorHandler);
 };
