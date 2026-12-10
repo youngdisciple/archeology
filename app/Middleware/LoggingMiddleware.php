@@ -41,7 +41,7 @@ class LoggingMiddleware implements MiddlewareInterface
         //* log to database
         $dbLog = [
             // 'email' => $request->getAttribute('token_email'),
-            'email' => '',
+            'email' => 'test',
             'user_action' => $request->getMethod(),
             'logged_at' => date('Y-m-d H:i:s'),
             // 'user_id' => $request->getAttribute('token_user_id'),

@@ -23,8 +23,8 @@ return static function (Slim\App $app): void {
     // Routes without authentication check: /register, /login
     $app->group('', function (RouteCollectorProxy $group) {
         $group->get('/', [AboutController::class, 'handleAboutWebService']);
-        $group->get('/register', [UserController::class, 'handleRegister']);
-        $group->get('/login', [UserController::class, 'handleLogin']);
+        $group->post('/register', [UserController::class, 'handleRegister']);
+        $group->post('/login', [UserController::class, 'handleLogin']);
     })->add(LoggingMiddleware::class);
 
     // Routes with authentication check
