@@ -61,7 +61,9 @@ class ScientistsModel extends BaseModel
             'years_of_experience'
         ];
 
-        return $this->getCollection($filters, 'scientist', $filterConfig, $sortableFields);
+        $data = $this->getCollection($filters, 'scientist', $filterConfig, $sortableFields);
+        $data["objects"] = $this->getListOfComposites("https://med-researcher-api-production.up.railway.app/researchers", $filters);
+        return $data;
     }
 
     /**
