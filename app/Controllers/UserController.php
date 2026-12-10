@@ -68,7 +68,7 @@ class UserController extends BaseController
             'first_name' => ['required', ['regex', '/^[a-zA-Z]+$/ix'] ],
             'last_name' => ['required', ['regex', '/^[a-zA-Z]+$/ix']  ],
             'email' => ['required', 'email', ['lengthMax', 254]],
-            'password' => ['required', ['regex', '/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*]).{8,}$/']],
+            'password' => ['required', ['regex', '/^[a-zA-Z0-9_!@#$%^&*]{8,24}$/']],
             'role' => ['optional']
         ];
 
