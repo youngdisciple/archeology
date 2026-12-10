@@ -27,7 +27,7 @@ class ScientistsController extends BaseController
      */
     public function handleGetScientists(Request $request, Response $response): Response
     {
-        return $this->handleGetCollection($request, $response, 'getScientists', 'placeholder');
+        return $this->handleGetCollection($request, $response, 'getScientists');
     }
 
     /**
