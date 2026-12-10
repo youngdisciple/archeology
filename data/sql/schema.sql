@@ -194,6 +194,18 @@ CREATE TABLE IF NOT EXISTS `ws_log` (
   `user_id` int(10) UNSIGNED NOT NULL,
   PRIMARY KEY (`log_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+
+
+--
+-- Table structure for table `ws_rate_limits`
+--
+
+CREATE TABLE IF NOT EXISTS `ws_rate_limits` (
+  `limit_key` varchar(191) COLLATE utf8mb4_bin NOT NULL,
+  `window_start` datetime NOT NULL COMMENT 'EST (UTC-05:00) year-round',
+  `request_count` int UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`limit_key`, `window_start`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

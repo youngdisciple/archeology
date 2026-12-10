@@ -18,6 +18,7 @@ use App\Controllers\VisitController;
 use Slim\Routing\RouteCollectorProxy;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\LoggingMiddleware;
+use App\Middleware\RateLimitMiddleware;
 
 return static function (Slim\App $app): void {
 
@@ -26,7 +27,7 @@ return static function (Slim\App $app): void {
         $group->get('/', [AboutController::class, 'handleAboutWebService']);
         $group->post('/register', [UserController::class, 'handleRegister']);
         $group->post('/login', [UserController::class, 'handleLogin']);
-    })->add(LoggingMiddleware::class);
+    })->add(LoggingMiddleware::class)->add(RateLimitMiddleware::class);
 
     // Routes with authentication check
     $app->group('', function (RouteCollectorProxy $group) {
@@ -84,20 +85,24 @@ return static function (Slim\App $app): void {
         // DELETE
         $group->delete('/artifacts', [ArtifactsController::class, 'deleteArtifacts']);
         $group->delete('/artifacts/{artifact_id}', [ArtifactsController::class, 'deleteArtifact']);
-    })->add(AuthMiddleware::class);
+    })->add(RateLimitMiddleware::class)->add(LoggingMiddleware::class)->add(AuthMiddleware::class);
 
     //TODO: ADD YOUR ROUTES COMPUTATION SERVICES HERE!!!
     //!Acreage Calculator
-    $app->post('/acreage-calc', [AcreageCalculatorController::class, 'handleAcreageConversion']);
+    $app->post('/acreage-calc', [AcreageCalculatorController::class, 'handleAcreageConversion'])
+        ->add(RateLimitMiddleware::class);
+
     // CARBON DATING
-    $app->post('/carbon', [CarbonDatingController::class, 'computeCarbonDatingAge']);
+    $app->post('/carbon', [CarbonDatingController::class, 'computeCarbonDatingAge'])
+        ->add(RateLimitMiddleware::class);
+
     // Museum Visit
-    $app->post('/visit', [VisitController::class, 'handleVisitCalc']);
+    $app->post('/visit', [VisitController::class, 'handleVisitCalc'])
+        ->add(RateLimitMiddleware::class);
     // Passer Rating
     $app->post('/passer-rating', [PasserRatingController::class, 'handlePasserRatingCalc']);
 
     //*ROUTES FOR AUTHENTICATION (POST)
-
 
     //* ROUTE: GET /ping
     $app->get('/ping', function (Request $request, Response $response, $args) {
@@ -108,12 +113,7 @@ return static function (Slim\App $app): void {
         ];
         $response->getBody()->write(json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR));
         return $response;
-    });
-
-    // Example route to test error handling.
-    $app->get('/error', function (Request $request, Response $response, $args) {
-        throw new \Slim\Exception\HttpNotFoundException($request, "Something went wrong");
-    });
+    })->add(RateLimitMiddleware::class);
 
     //* ROUTE: GET /phpinfo -> Display PHP configuration (useful for Docker)
     //* Docker URL: http://localhost:8080/phpinfo
@@ -123,5 +123,5 @@ return static function (Slim\App $app): void {
         $info = ob_get_clean();
         $response->getBody()->write($info);
         return $response->withHeader('Content-Type', 'text/html');
-    });
+    })->add(RateLimitMiddleware::class);
 };

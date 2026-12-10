@@ -109,7 +109,7 @@ abstract class BaseModel
      *                     If empty, the query is executed directly without parameter binding.
      * @return PDOStatement The PDOStatement object representing the prepared statement.
      */
-    private function run(string $sql, array $args = [])
+    protected function run(string $sql, array $args = [])
     {
         try {
             if (empty($args)) {
