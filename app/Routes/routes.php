@@ -110,11 +110,6 @@ return static function (Slim\App $app): void {
         return $response;
     });
 
-    // Example route to test error handling.
-    $app->get('/error', function (Request $request, Response $response, $args) {
-        throw new \Slim\Exception\HttpNotFoundException($request, "Something went wrong");
-    });
-
     //* ROUTE: GET /phpinfo -> Display PHP configuration (useful for Docker)
     //* Docker URL: http://localhost:8080/phpinfo
     $app->get('/phpinfo', function (Request $request, Response $response, $args) {
