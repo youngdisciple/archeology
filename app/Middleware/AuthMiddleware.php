@@ -75,6 +75,10 @@ class AuthMiddleware implements MiddlewareInterface
             throw new HttpUnauthorizedException($request, 'Invalid token claim.');
         }
         $request = $request->withAttribute('token_user_id', $user_id)->withAttribute('token_email', $email);
+
+        // token_role for rate limiting
+        $request = $request->withAttribute('token_role', $decoded_token->role);
+
         // TODO 6: Pass the modified request to the next handler and return the response.
         return $handler->handle($request);
     }

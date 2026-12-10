@@ -53,7 +53,13 @@ class CustomErrorHandler extends ErrorHandler
             'message' => $message,
         ];
 
-        return $this->getErrorResponse($data, $statusCode);
+        $response = $this->getErrorResponse($data, $statusCode);
+
+        foreach ($this->request->getAttribute('rate_limit_headers', []) as $name => $value) {
+            $response = $response->withHeader($name, (string) $value);
+        }
+
+        return $response;
     }
 
     private function getClassName(object $object): string

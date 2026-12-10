@@ -59,4 +59,13 @@ $settings['db'] = [
 $settings['jwt']['algorithm'] = 'HS256';
 $settings['jwt']['expiry'] = 3600;
 
+// Rate limiting settings
+$settings['rate_limit'] = [
+    'window_seconds' => 60,
+    'public' => 5,
+    'general' => 60,
+    'admin' => 300,
+];
+
+
 return $settings;
