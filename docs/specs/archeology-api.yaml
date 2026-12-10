@@ -1004,7 +1004,258 @@ paths:
                 area: 0.25
                 area_unit: ha
         "400": { $ref: "#/components/responses/BadRequest" }
+  /register:
+    post:
+      tags:
+        - Users
+      summary: Register a new user
+      description: >
+        Creates a new user account after validating the provided
+        information and checking whether the username or email
+        already exists. New accounts are assigned the general role.
+      operationId: handleRegister
 
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - username
+                - first_name
+                - last_name
+                - email
+                - password
+              properties:
+                username:
+                  type: string
+                  minLength: 3
+                  maxLength: 15
+                  pattern: '^[a-zA-Z0-9_]{3,15}$'
+                  example: john123
+
+                first_name:
+                  type: string
+                  pattern: '^[a-zA-Z]+$'
+                  example: John
+
+                last_name:
+                  type: string
+                  pattern: '^[a-zA-Z]+$'
+                  example: Smith
+
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+                  example: john@example.com
+
+                password:
+                  type: string
+                  format: password
+                  minLength: 8
+                  pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*]).{8,}$'
+                  description: >
+                    Must contain at least one uppercase letter,
+                    one lowercase letter, one number and one
+                    supported special character.
+                  example: Password123!
+
+      responses:
+        '201':
+          description: Account created successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 201
+                  status:
+                    type: string
+                    example: Created
+                  message:
+                    type: string
+                    example: Account created successfully!
+
+        '400':
+          description: Invalid registration data or existing account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                code: 400
+                status: Bad Request
+                message: Something went wrong.
+                description:
+                  - Username already exists.
+                  - Email already in use.
+  /login:
+    post:
+      tags:
+        - Users
+      summary: Authenticate a user
+      description: >
+        Authenticates a user using their username and password.
+        Returns a signed JWT when authentication succeeds.
+      operationId: handleLogin
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - username
+                - password
+              properties:
+                username:
+                  type: string
+                  example: john123
+
+                password:
+                  type: string
+                  format: password
+                  example: Password123!
+
+      responses:
+        '200':
+          description: Login successful.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 200
+                  status:
+                    type: string
+                    example: OK
+                  message:
+                    type: string
+                    example: Login successful.
+                  jwt:
+                    type: string
+                    description: Signed JWT used for authentication.
+                    example: eyJhbGciOiJIUzI1NiJ9...
+
+        '400':
+          description: Incorrect username or password.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                code: 400
+                status: Bad Request
+                message: Something went wrong.
+                description:
+                  - Wrong username or password. Try again.
+  /visit:
+    post:
+      tags:
+        - Visits
+      summary: Calculate the total cost of a visit to a museum
+      description: >
+        Calculates the total cost of a visit based on the number
+        of visitors, ticket price, discount, donation and currency.
+        The discount is represented as a decimal between 0 and 1.
+      operationId: handleVisitCalc
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - visitors
+                - ticketPrice
+                - discount
+                - donation
+                - currency
+
+              properties:
+                visitors:
+                  type: integer
+                  minimum: 1
+                  description: Number of visitors.
+                  example: 3
+
+                ticketPrice:
+                  type: number
+                  format: double
+                  minimum: 0
+                  multipleOf: 0.01
+                  description: Price of one ticket in CAD.
+                  example: 20.00
+
+                discount:
+                  type: number
+                  format: double
+                  minimum: 0
+                  maximum: 1
+                  multipleOf: 0.01
+                  description: >
+                    Discount expressed as a decimal with a
+                    maximum of two decimal places.
+                    For example, 0.25 represents 25%.
+                  example: 0.25
+
+                donation:
+                  type: number
+                  format: double
+                  minimum: 0
+                  multipleOf: 0.01
+                  description: Additional donation amount in CAD.
+                  example: 5.00
+
+                currency:
+                  type: string
+                  enum:
+                    - CAD
+                    - USD
+                  description: Currency of the calculated total.
+                  example: CAD
+
+      responses:
+        '200':
+          description: Visit cost calculated successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 200
+                  status:
+                    type: string
+                    example: OK
+                  result:
+                    type: string
+                    example: "Your visit's total is: 50"
+
+        '400':
+          description: Missing or invalid visit details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                code: 400
+                status: Bad Request
+                message: Calculation failed.
+                description:
+                  - Discount must be between 0 and 1.
+
+        '401':
+          description: Missing or invalid JWT.
 components:
   parameters:
     MuseumId:

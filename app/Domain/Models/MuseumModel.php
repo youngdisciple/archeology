@@ -106,8 +106,7 @@ class MuseumModel extends BaseModel
             $filterConfig,
             $sortableFields
         );
-        //$data["objects"] = $this->getListOfObjects($filters);
-        $data["objects"] = $this->getListOfComposites("https://collectionapi.metmuseum.org/public/collection/v1/objects", $filters);
+        $data["objects"] = $this->getListOfObjects($filters);
         return $data;
     }
 
@@ -120,7 +119,7 @@ class MuseumModel extends BaseModel
      * @return mixed Response returned by the web service invoker
      */
 
-/*
+
     public function getListOfObjects($filters): mixed
     {
         //TODO: extract the filter that identifies the object id you want to pull?
@@ -137,7 +136,7 @@ class MuseumModel extends BaseModel
 
         return $response;
     }
-*/
+
 
     /**
      * getMuseumById
