@@ -473,13 +473,21 @@ abstract class BaseModel
      */
     public function getListOfComposites(string $uri, $filters): mixed
     {
+        $invoker = new WebServiceInvoker();
         $object_id = $filters["object_id"] ?? "";
         $response = [];
-        try {
-            $invoker = new WebServiceInvoker();
-            $response = $invoker->invokeUri("$uri/$object_id");
-        } catch (\Throwable $th) {
-            throw $th;
+        if ($object_id === "") {
+            try {
+                $response = $invoker->invokeUri("$uri");
+            } catch (\Throwable $th) {
+                throw $th;
+            }
+        } else {
+            try {
+                $response = $invoker->invokeUri("$uri/$object_id");
+            } catch (\Throwable $th) {
+                throw $th;
+            }
         }
         return $response;
     }

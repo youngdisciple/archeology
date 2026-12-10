@@ -9,6 +9,7 @@ use App\Controllers\UserController;
 use App\Controllers\SitesController;
 use App\Controllers\ArtifactsController;
 use App\Controllers\CarbonDatingController;
+use App\Controllers\PasserRatingController;
 use App\Helpers\DateTimeHelper;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -23,8 +24,8 @@ return static function (Slim\App $app): void {
     // Routes without authentication check: /register, /login
     $app->group('', function (RouteCollectorProxy $group) {
         $group->get('/', [AboutController::class, 'handleAboutWebService']);
-        $group->get('/register', [UserController::class, 'handleRegister']);
-        $group->get('/login', [UserController::class, 'handleLogin']);
+        $group->post('/register', [UserController::class, 'handleRegister']);
+        $group->post('/login', [UserController::class, 'handleLogin']);
     })->add(LoggingMiddleware::class);
 
     // Routes with authentication check
@@ -93,6 +94,8 @@ return static function (Slim\App $app): void {
     $app->post('/carbon', [CarbonDatingController::class, 'computeCarbonDatingAge']);
     // Museum Visit
     $app->post('/visit', [VisitController::class, 'handleVisitCalc']);
+    // Passer Rating
+    $app->post('/passer-rating', [PasserRatingController::class, 'handlePasserRatingCalc']);
 
     //*ROUTES FOR AUTHENTICATION (POST)
 
@@ -122,4 +125,3 @@ return static function (Slim\App $app): void {
         return $response->withHeader('Content-Type', 'text/html');
     });
 };
-
