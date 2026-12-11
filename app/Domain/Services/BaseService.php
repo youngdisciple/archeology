@@ -24,9 +24,7 @@ abstract class BaseService
     /**
      * @param BaseModel $base_model a dependency injection of the base model is needed
      */
-    protected function __construct(protected BaseModel $base_model) {
-
-    }
+    protected function __construct(protected BaseModel $base_model) {}
 
     /**
      * A reusable function that is applicable to all children of the `BaseService` and handles insertion and validation if a collection into the database
@@ -141,7 +139,7 @@ abstract class BaseService
         foreach ($delete_collection as $collection) {
             $collection_id = $collection[$id_field];
             if ($this->base_model->$model_func((int)$collection_id) === 0) { //0 means it wasn't found and changed
-                throw new \OutOfBoundsException("No resource with $id_field:$collection_id in $collection");
+                throw new \OutOfBoundsException("No resource with {$id_field}: $collection_id in the collection");
             }
             $this->base_model->$model_func((int)$collection_id);
         }
