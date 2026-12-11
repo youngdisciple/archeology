@@ -123,41 +123,24 @@ class ValidationHelper
     {
         $params = $request->getQueryParams();
 
-        // check if it contains non defined filters
-        // $extra = array_diff_key($filters, $rules);
-        // if (!empty($extra)) {
-        //     throw new UnprocessableEntityException($request, "The given query filters contain unprocessable entities");
-        // }
-        //
-        // NOTE:
-        // I removed this because of two concerns:
-        // Firstly because array_diff checks differences from both sides,,,
-        // so if the user DOESN'T use ALL filters, it will result in an error.
-        // The right solution is to have $rules(keys) \ $filters(keys),
-        // i.e., a set difference to check only the extra keys from $rules.
-        // php doesn't natively have sets so this solution is of no practical
-        // relevance.
-
-        // check if any given filter doesn't comply to it's respective rule(s)
-
-        foreach ($params as $param => $v) {
-            // false by default
-            $v = $case_sensitive ? $v : strtolower($v);
-
-            $valid = $rules[$param]($v) && is_string($v);
-            // WARNING: Query params can either be a string or an array.
-            // To my knowledge, there isn't any array parameters in our case
-            // so I avoid repeating ourselves by doing the is_string check here
-            // rather than in all filter rules.
-
-            if (!$valid) {
+        foreach ($params as $param => $value) {
+            if (!isset($rules[$param]) || !is_string($value)) {
                 throw new UnprocessableEntityException(
                     $request,
-                    "Invalid parameter value ({$param} => {$v})"
+                    "Invalid query parameter ({$param})"
                 );
             }
 
-            $params[$param] = $v;
+            $value = $case_sensitive ? $value : strtolower($value);
+
+            if (!$rules[$param]($value)) {
+                throw new UnprocessableEntityException(
+                    $request,
+                    "Invalid value for query parameter ({$param})"
+                );
+            }
+
+            $params[$param] = $value;
         }
 
         return $params;
