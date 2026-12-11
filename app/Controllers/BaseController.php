@@ -15,7 +15,6 @@ use App\Helpers\WebServiceInvoker;
 use App\Exceptions\ConflictException;
 use Slim\Exception\HttpNotFoundException;
 
-
 abstract class BaseController
 {
     public function __construct(private BaseModel $base_model, private BaseService $base_service, protected WebServiceInvoker $invoker) {}
@@ -146,13 +145,18 @@ abstract class BaseController
         if ($result->isSuccess()) {
             $response_data = [
                 "code" => $success_code,
+                "status" => "OK",
                 "message" => $success_msg
             ];
             return $this->renderJson($response, $response_data, $success_code);
         }
         if ($result->isFailure()) {
-            throw (new BadRequestException($request, $err_msg));
+            $response_data = [
+                "code" => 400,
+                "message" => $err_msg,
+                "details" => $result->getErrors()
+            ];
         }
-        return $response;
+        return $this->renderJson($response, $response_data, 400);
     }
 }
