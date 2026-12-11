@@ -43,12 +43,9 @@ class ArtifactsController extends BaseController
         $params = $request->getQueryParams();
 
         if (!empty($params)) {
-            $this->artifactsModel->setPaginationOptions(
-                $params['page'] ?? null,
-                $params['page_size'] ?? null
-            );
-
             $rules = [
+                'page' => fn($v) => ValidationHelper::isInt($v, 1) !== false,
+                'page_size' => fn($v) => ValidationHelper::isInt($v, 1) !== false,
                 "artifact_name" => fn() => true, // No rules, free pass
                 "artifact_name_2" => fn() => true, // FOR API
                 "under_estimated_value" => fn($v) => preg_match(NON_NEGATIVE_DECIMAL_NUMBER, $v),
@@ -61,6 +58,11 @@ class ArtifactsController extends BaseController
             ];
 
             $params = ValidationHelper::validateParams($request, $rules);
+
+            $this->artifactsModel->setPaginationOptions(
+                isset($params['page']) ? (int) $params['page'] : null,
+                isset($params['page_size']) ? (int) $params['page_size'] : null
+            );
         }
 
         $artifacts = $this->artifactsModel->getArtifacts($params);
@@ -128,7 +130,6 @@ class ArtifactsController extends BaseController
             "code" => 200,
             "status" => 'OK',
             "message" => 'The artifact(s) were created successfully',
-            "description" => $result->getErrors()
         ];
 
         return $this->renderJson($response, $responseData, $responseData['code']);
