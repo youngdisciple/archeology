@@ -24,10 +24,10 @@ class VisitService
 
         //validation
         $rules = [
-            'visitors' => ['required', ['regex', '/^[1-9]\d*$/']],
-            'ticketPrice' => ['required', ['regex', '/^\d+(\.\d{1,2})?$/D']],
-            'discount' => ['required', ['regex', '/^(0(\.\d{1,2})?|1(\.0{1,2})?)$/D']],
-            'donation' => ['required', ['regex', '/^\d+(\.\d{1,2})?$/D']],
+            'visitors' => ['required', 'positive', 'integer'],
+            'ticketPrice' => ['required', 'positive', ['decimalPlaces', 2]],
+            'discount' => ['required', 'positive', ['decimalPlaces', 2]],
+            'donation' => ['optional', 'positive', ['decimalPlaces', 2]],
             'currency' => ['required', ['regex', '/^(CAD|USD)$/D']]
         ];
 
@@ -43,7 +43,7 @@ class VisitService
                 $total = round($usdTotal, 2);
             }
 
-            return Result::success("Your visit's total is: ", $total);
+            return Result::success("Your visit's total is: ", $total . " " . $currency);
         } else {
             $errors[] = $v->getErrors();
 

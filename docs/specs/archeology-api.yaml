@@ -1960,7 +1960,15 @@ components:
           properties:
             iiif_url: { type: string, format: uri }
             website_url: { type: string, format: uri }
-
+    Visit:
+      type: object
+      description: Calculate the total of your visit to a museum.
+      properties:
+        visitors: {type: integer}
+        ticketPrice: {type: number}
+        discount: {type: number}
+        donation: {type: number}
+        currency: {type: string}
     Error:
       type: object
       description: Provisional JSON error structure; match the team's actual HttpErrorHandler.
